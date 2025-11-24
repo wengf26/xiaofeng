@@ -1,0 +1,386 @@
+:root {
+    /* 基础变量 */
+    --bg1: #0B1023;
+    --bg2: #1B2740;
+    --text-primary: #F4F1EC;
+    --text-secondary: #CFC9C3;
+    --accent-gold: #E9B9A7;
+    --accent-pink: #F2D7DE;
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --star1: #F4F1EC;
+    --star2: #E9B9A7;
+}
+
+/* 主题 A: 暮蓝玫瑰 */
+body.theme-a {
+    --bg1: #0B1023;
+    --bg2: #1B2740;
+    --text-primary: #F4F1EC;
+    --text-secondary: #CFC9C3;
+    --accent-gold: #E9B9A7;
+    --accent-pink: #F2D7DE;
+    --star1: #F4F1EC;
+    --star2: #E9B9A7;
+}
+
+/* 主题 C: 樱色夜空 */
+body.theme-c {
+    --bg1: #0B0F1A;
+    --bg2: #1A2333;
+    --text-primary: #FFF7F0;
+    --text-secondary: #F2E6E0;
+    --accent-gold: #F5D4A0;
+    --accent-pink: #F7E6EE;
+    --glass-bg: rgba(255, 247, 240, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --star1: #FFF7F0;
+    --star2: #FAD4E6;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body, html {
+    width: 100%; height: 100%;
+    background: radial-gradient(ellipse at bottom, var(--bg2) 0%, var(--bg1) 80%);
+    color: var(--text-primary);
+    font-family: 'Noto Serif SC', serif;
+    overflow: hidden;
+    transition: background 1s ease; /* 主题切换过渡 */
+}
+
+/* === 视差与背景层 === */
+.layer {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; /* 默认不阻挡点击，内容层需单独开启 */
+}
+
+#parallax-bg, #aurora-layer, #shooting-stars {
+    z-index: 0;
+}
+
+#aurora-layer {
+    background: linear-gradient(120deg, transparent 0%, rgba(119, 240, 196, 0.1) 30%, rgba(125, 123, 255, 0.15) 70%, transparent 100%);
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+#starfield { width: 100%; height: 100%; }
+
+/* === 音乐控制 (新增) === */
+#music-control {
+    position: fixed; top: 20px; right: 20px; z-index: 1000;
+    width: 40px; height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    display: flex; justify-content: center; align-items: center;
+    cursor: pointer;
+    font-size: 20px;
+    animation: musicSpin 4s linear infinite;
+    animation-play-state: paused; /* 默认暂停，播放时 running */
+    transition: transform 0.2s;
+}
+#music-control:active { transform: scale(0.9); }
+#music-control.playing { animation-play-state: running; background: rgba(255, 215, 0, 0.2); border-color: var(--accent-gold); }
+
+@keyframes musicSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* === Loading Screen (新增) === */
+#loading-screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #000; z-index: 9999;
+    display: flex; justify-content: center; align-items: center;
+    transition: opacity 1s ease-out;
+}
+.loader-content { text-align: center; color: var(--accent-gold); }
+.star-loader { font-size: 3rem; animation: spin 2s infinite linear; margin-bottom: 20px; }
+.loading-text { font-size: 1rem; letter-spacing: 2px; margin-bottom: 10px; opacity: 0.8; }
+.progress-num { font-family: 'Noto Serif SC'; font-size: 1.5rem; font-weight: bold; }
+@keyframes spin { 0% { transform: rotate(0deg); opacity: 0.5; } 50% { opacity: 1; } 100% { transform: rotate(360deg); opacity: 0.5; } }
+
+/* === 烟花层 (新增) === */
+#fireworks-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 200; pointer-events: none; /* 不阻挡点击 */
+}
+
+/* === 浪漫元素 (花瓣/爱心/萤火虫/拖尾) === */
+#petal-rain, #heart-bubbles, #firefly-layer { pointer-events: none; z-index: 5; }
+
+/* 萤火虫 */
+.firefly {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, #fff 10%, rgba(255, 215, 0, 0.6) 60%, transparent 100%);
+    filter: blur(1px);
+    animation: floatGlow 6s ease-in-out infinite alternate;
+}
+@keyframes floatGlow {
+    0% { transform: translate(0, 0) scale(0.8); opacity: 0.3; }
+    50% { opacity: 0.8; }
+    100% { transform: translate(20px, -30px) scale(1.2); opacity: 0.3; }
+}
+
+/* 鼠标拖尾 */
+.trail-star {
+    position: absolute; width: 10px; height: 10px;
+    background: #fff; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    pointer-events: none; z-index: 9999;
+    animation: trailFade 0.8s linear forwards;
+}
+@keyframes trailFade {
+    0% { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(0) rotate(180deg); opacity: 0; top: 20px; } /* 下落消失 */
+}
+
+/* 花瓣 */
+.petal {
+    position: absolute; width: 15px; height: 15px;
+    background: rgba(255, 192, 203, 0.6);
+    border-radius: 150% 0 150% 0;
+    animation: fall linear infinite;
+}
+@keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg) translateX(0); opacity: 0; }
+    20% { opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(50px); opacity: 0; }
+}
+
+.heart-bubble {
+    position: absolute;
+    color: #FF69B4; font-size: 24px;
+    animation: floatUp 4s ease-in infinite;
+}
+@keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+    20% { opacity: 0.8; }
+    100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+}
+
+/* === 信笺特效增强 === */
+.letter {
+    box-shadow: 0 0 20px rgba(233, 185, 167, 0.2);
+    animation: letterBreathe 4s infinite ease-in-out;
+}
+@keyframes letterBreathe {
+    0%, 100% { box-shadow: 0 0 20px rgba(233, 185, 167, 0.2); border-color: rgba(255,255,255,0.2); }
+    50% { box-shadow: 0 0 35px rgba(233, 185, 167, 0.5); border-color: rgba(233, 185, 167, 0.6); }
+}
+
+/* === 场景控制 === */
+.container { position: relative; width: 100%; height: 100%; z-index: 10; }
+
+.scene {
+    position: absolute; width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    transform: scale(1.05);
+    z-index: 1; /* 默认沉底 */
+    pointer-events: none; /* 彻底禁用交互 */
+}
+
+.scene.active {
+    opacity: 1; visibility: visible;
+    transform: scale(1);
+    z-index: 10; /* 激活浮起 */
+    pointer-events: auto;
+}
+
+.content-layer {
+    pointer-events: auto !important;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    width: 100%; height: 100%;
+}
+
+/* === 通用组件 === */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 85%; width: 400px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    transition: transform 0.1s ease-out; /* 视差响应 */
+}
+
+.btn-next, .btn-start, .btn-yes, .btn-no, .btn-heart, .btn-restart {
+    margin-top: 30px;
+    padding: 10px 32px;
+    border: 1px solid var(--accent-gold);
+    background: transparent;
+    color: var(--accent-gold);
+    border-radius: 50px;
+    font-family: 'Noto Serif SC', serif;
+    cursor: pointer;
+    transition: all 0.3s;
+    opacity: 0.8;
+}
+
+.btn-next:hover, .btn-start:hover {
+    background: var(--accent-gold);
+    color: var(--bg1);
+    opacity: 1;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(233, 185, 167, 0.3);
+}
+
+.hidden { display: none !important; }
+
+/* === 特殊元素样式 === */
+
+/* 0. 开场 */
+.intro-title { font-size: 1.4rem; margin-bottom: 20px; letter-spacing: 2px; }
+.vertical-poem { writing-mode: vertical-rl; height: 180px; letter-spacing: 6px; margin: 0 auto; border-left: 1px solid rgba(255,255,255,0.2); padding-left: 15px; }
+.vertical-poem p { margin-left: 15px; font-family: 'Ma Shan Zheng'; font-size: 1.5rem; color: var(--accent-pink); }
+
+/* 1. 题名 */
+.vertical-layout { writing-mode: vertical-rl; height: 60%; display: flex; align-items: center; }
+.vertical-layout h1 { font-family: 'Ma Shan Zheng'; font-size: 2.5rem; color: var(--accent-gold); margin-left: 20px; }
+.v-text p { margin-left: 15px; font-size: 1.1rem; letter-spacing: 2px; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 10px; }
+
+/* 2. 初见 (卡片) */
+.tag { display: inline-block; border-bottom: 1px solid var(--accent-gold); padding-bottom: 4px; margin-bottom: 15px; font-size: 0.8rem; color: var(--accent-gold); letter-spacing: 2px; }
+.typewriter { min-height: 3.6em; font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+.quote { font-style: italic; color: var(--text-secondary); font-size: 0.9rem; margin-top: 10px; }
+
+/* 4. 聊天框 */
+.chat-box { width: 300px; height: 160px; position: relative; display: flex; flex-direction: column; justify-content: center; }
+.chat-input { border-bottom: 1px solid rgba(255,255,255,0.3); padding: 10px; text-align: left; height: 40px; display: flex; align-items: center; }
+.cursor { animation: blink 1s infinite; margin-left: 2px; }
+@keyframes blink { 50% { opacity: 0; } }
+.chat-bubble { background: rgba(119, 240, 196, 0.2); padding: 8px 15px; border-radius: 15px; align-self: flex-end; margin-top: 15px; animation: popIn 0.5s; }
+
+/* 5. 气泡列表 */
+.chat-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.bubble { padding: 8px 12px; border-radius: 12px; font-size: 0.9rem; max-width: 80%; }
+.bubble.left { align-self: flex-start; background: rgba(255,255,255,0.1); }
+.bubble.right { align-self: flex-end; background: rgba(233, 185, 167, 0.2); color: var(--accent-gold); }
+.bubble.thought { align-self: center; font-style: italic; color: var(--text-secondary); font-size: 0.8rem; margin-top: 10px; opacity: 0.8; }
+
+/* 7. 翻转卡片 */
+.cards-row { display: flex; gap: 15px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+.flip-card { width: 100px; height: 140px; perspective: 1000px; cursor: pointer; }
+.inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s; transform-style: preserve-3d; }
+.flip-card.flipped .inner { transform: rotateY(180deg); }
+.front, .back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); padding: 10px; font-size: 0.9rem; }
+.back { transform: rotateY(180deg); background: rgba(233, 185, 167, 0.15); font-size: 0.8rem; line-height: 1.4; }
+
+/* 11. 时间轴 */
+.timeline-slider { width: 80%; max-width: 300px; margin: 30px auto; text-align: center; }
+input[type=range] { width: 100%; -webkit-appearance: none; background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: var(--accent-gold); border-radius: 50%; cursor: pointer; transition: transform 0.2s; }
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-hint { font-size: 0.8rem; color: var(--text-secondary); margin-top: 10px; }
+
+/* 13-14. 信笺与签名 */
+.theme-c-style { border-color: var(--accent-pink); background: rgba(255, 247, 240, 0.08); }
+.poetic-top { font-family: 'Ma Shan Zheng'; color: var(--accent-pink); font-size: 1.2rem; margin-bottom: 20px; }
+.signature-area { margin-top: 20px; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 10px; cursor: pointer; min-height: 60px; }
+.sign-hint { font-size: 0.8rem; color: var(--text-secondary); }
+.sign-path { stroke-dasharray: 300; stroke-dashoffset: 300; animation: signAnim 2s forwards; }
+@keyframes signAnim { to { stroke-dashoffset: 0; } }
+
+/* 15. 理由卡 */
+.reason-cards { display: flex; gap: 10px; flex-direction: column; margin: 20px 0; }
+.r-card { background: rgba(255,255,255,0.05); padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); animation: fadeIn 1s forwards; opacity: 0; }
+
+/* 16. 小花动画 */
+#flower-anim { font-size: 4rem; margin-top: 20px; animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+/* === 9. 许愿场景修复 === */
+#scene-9 .content-layer { gap: 15px; } /* 启用 flex gap */
+#scene-9 .hint { font-size: 1.2rem; margin-bottom: 10px; }
+#scene-9 .sub-hint { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 15px; }
+#scene-9 #wish-counter { 
+    font-size: 2rem; font-weight: bold; color: var(--accent-gold); 
+    margin: 10px 0 20px 0;
+    text-shadow: 0 0 10px rgba(233, 185, 167, 0.5);
+}
+#scene-9 .hidden-msg {
+    opacity: 0; transition: opacity 1s;
+    font-family: 'Ma Shan Zheng'; font-size: 1.5rem; color: var(--accent-pink);
+    margin-top: 20px;
+    min-height: 1.5em; /* 占位防止抖动 */
+}
+
+/* === 20. 愿望清单 */
+.wish-list { 
+    text-align: left; 
+    width: 100%; max-width: 320px; 
+    margin: 0 auto; /* 强制居中 */
+}
+.wish-list h3 { text-align: center; margin-bottom: 15px; color: var(--accent-pink); }
+.wish-list label { display: block; margin: 10px 0; cursor: pointer; }
+.wish-list input { margin-right: 10px; accent-color: var(--accent-gold); }
+
+/* === 21. 结束页微调 */
+.btn-heart {
+    font-size: 1.2rem;
+    padding: 12px 40px;
+    border: 2px solid var(--accent-pink);
+    color: var(--accent-pink);
+    box-shadow: 0 0 20px rgba(242, 215, 222, 0.2);
+    animation: heartbeat 1.5s infinite;
+}
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(242, 215, 222, 0.4); }
+}
+
+/* 星章成就 */
+#star-badges { position: fixed; top: 20px; left: 20px; z-index: 100; display: flex; gap: 5px; }
+.badge { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: transparent; display: flex; justify-content: center; align-items: center; font-size: 14px; transition: all 0.5s; }
+.badge.earned { background: var(--accent-gold); color: #fff; box-shadow: 0 0 10px var(--accent-gold); }
+
+/* === 22. 署名样式 === */
+.footer-credit {
+    margin-top: 50px;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Noto Serif SC', sans-serif;
+    letter-spacing: 1px;
+}
+.footer-credit strong {
+    color: var(--accent-gold);
+    font-weight: normal;
+    border-bottom: 1px solid rgba(233, 185, 167, 0.3);
+    padding-bottom: 2px;
+}
+.heart-beat {
+    display: inline-block;
+    color: #FF69B4;
+    animation: heartBeat 1.5s infinite ease-in-out;
+    margin: 0 4px;
+}
+@keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.3); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.3); }
+    60% { transform: scale(1); }
+}
+
+/* 动画类 */
+.fade-in { animation: fadeIn 1.5s forwards; opacity: 0; }
+.fade-in-delay { animation: fadeIn 1.5s 0.5s forwards; opacity: 0; }
+.fade-in-delay-1 { animation: fadeIn 1.5s 1s forwards; opacity: 0; }
+.fade-in-delay-2 { animation: fadeIn 1.5s 1.5s forwards; opacity: 0; }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* 移动端适配 */
+@media (max-width: 480px) {
+    .glass { width: 90%; padding: 20px; }
+    h1 { font-size: 1.8rem; }
+    .vertical-poem { height: 150px; }
+}

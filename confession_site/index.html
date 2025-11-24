@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>To 小芳：未完待续的夏天</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-a">
+
+    <!-- 音乐控制按钮 (新增) -->
+    <div id="music-control" onclick="app.toggleMusic()">
+        🎵
+    </div>
+
+    <!-- 音频资源 -->
+    <audio id="bgm-1" loop preload="auto">
+        <source src="3.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="bgm-2" loop preload="auto">
+        <source src="2.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 开场 Loading -->
+    <div id="loading-screen">
+        <div class="loader-content">
+            <div class="star-loader">★</div>
+            <div class="loading-text" id="loading-text">正在收集星光...</div>
+            <div class="progress-num" id="progress-num">0%</div>
+        </div>
+    </div>
+
+    <!-- 视差背景层 -->
+    <div id="parallax-bg" class="layer" data-depth="0.02">
+        <canvas id="starfield"></canvas>
+    </div>
+    <!-- 极光转场层 -->
+    <div id="aurora-layer" class="layer" data-depth="0.05"></div>
+    <!-- 萤火虫光斑层 (新增) -->
+    <div id="firefly-layer" class="layer" data-depth="0.08"></div>
+    <!-- 花瓣雨层 -->
+    <div id="petal-rain" class="layer" data-depth="0.06"></div>
+    <!-- 爱心气泡层 (新增) -->
+    <div id="heart-bubbles" class="layer" data-depth="0.1"></div>
+    <!-- 流星层 -->
+    <div id="shooting-stars" class="layer" data-depth="0.04"></div>
+
+    <!-- 顶部星章成就栏 -->
+    <div id="star-badges">
+        <div class="badge slot-1" title="收藏家">★</div>
+        <div class="badge slot-2" title="许愿者">★</div>
+        <div class="badge slot-3" title="见证者">★</div>
+    </div>
+
+    <!-- 场景容器 -->
+    <main class="container">
+
+        <!-- 0. 开场·星海启幕 -->
+        <section id="scene-0" class="scene active">
+            <div class="content-layer layer" data-depth="0.1">
+                <h1 class="intro-title fade-in">今天，有一份给小芳的礼物</h1>
+                <div class="vertical-poem fade-in-delay">
+                    <p>山有木兮木有枝</p>
+                    <p>心悦君兮君不知</p>
+                </div>
+                <button class="btn-start fade-in-delay-2" onclick="app.startJourney()">开启回忆</button>
+            </div>
+        </section>
+
+        <!-- 1. 题名·缘起 -->
+        <section id="scene-1" class="scene">
+            <div class="mountains layer" data-depth="0.08"></div>
+            <div class="content-layer layer" data-depth="0.12">
+                <div class="vertical-layout">
+                    <h1>缘起</h1>
+                    <div class="v-text">
+                        <p>我把喜欢藏进日常</p>
+                        <p>也把话留到现在</p>
+                    </div>
+                </div>
+                <button class="btn-next bottom-hint" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 2. 初见·惊鸿 -->
+        <section id="scene-2" class="scene">
+            <div class="light-beam layer" data-depth="0.06"></div>
+            <div class="content-layer layer" data-depth="0.15">
+                <div class="card glass">
+                    <span class="tag">初见</span>
+                    <p class="typewriter" id="tw-2"></p>
+                    <div class="quote">“既见君子，云胡不喜”</div>
+                </div>
+                <button class="btn-next" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 3. 目光·停驻 (慢场景) -->
+        <section id="scene-3" class="scene">
+            <div class="bokeh-bg layer" data-depth="0.2"></div>
+            <div class="content-layer layer" data-depth="0.1">
+                <p class="center-text">那一刻，连时间都慢了一点。</p>
+                <p class="hint-text">（试着倾斜手机或移动鼠标）</p>
+            </div>
+        </section>
+
+        <!-- 4. 第一条消息 -->
+        <section id="scene-4" class="scene">
+            <div class="content-layer layer" data-depth="0.12">
+                <div class="chat-box glass">
+                    <div class="chat-input">
+                        <span id="chat-typing"></span><span class="cursor">|</span>
+                    </div>
+                    <div class="chat-bubble hidden" id="chat-sent">在吗？</div>
+                </div>
+                <p class="sub-caption">打了很多字，删掉，只留下这两个。</p>
+                <button class="btn-next hidden" id="btn-4" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 5. 等待·昼夜 -->
+        <section id="scene-5" class="scene">
+            <div class="lamp-glow layer" data-depth="0.05"></div>
+            <div class="content-layer layer" data-depth="0.15">
+                <div class="card glass dark-mode">
+                    <div class="chat-list">
+                        <div class="bubble left fade-in">嗯嗯</div>
+                        <div class="bubble right fade-in delay-1">晚安</div>
+                        <div class="bubble thought hidden" id="bubble-thought">（其实我还想多聊一会儿...）</div>
+                    </div>
+                    <div class="quote">“晓看天色暮看云，行也思君，坐也思君”</div>
+                </div>
+                <button class="btn-next" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 6. 学会不打扰 -->
+        <section id="scene-6" class="scene">
+            <div class="wave-container layer" data-depth="0.08">
+                <canvas id="wave-canvas"></canvas>
+            </div>
+            <div class="content-layer layer" data-depth="0.12">
+                <p>我学会了不打扰，<br>也学会了把想念变成温柔。</p>
+            </div>
+        </section>
+
+        <!-- 7. 点滴·收藏 (1) - 需翻卡解锁 -->
+        <section id="scene-7" class="scene">
+            <h2 class="layer" data-depth="0.05">关于你的小夹子</h2>
+            <div class="cards-row layer" data-depth="0.15">
+                <div class="flip-card" data-id="c1" onclick="app.flipCard(this)">
+                    <div class="inner">
+                        <div class="front">✨<br>笑声</div>
+                        <div class="back">第一次听见你的笑，<br>我把好运都存起来了。</div>
+                    </div>
+                </div>
+                <div class="flip-card" data-id="c2" onclick="app.flipCard(this)">
+                    <div class="inner">
+                        <div class="front">🥤<br>奶茶</div>
+                        <div class="back">多加椰果的奶茶，<br>我也点了同款。</div>
+                    </div>
+                </div>
+                <div class="flip-card" data-id="c3" onclick="app.flipCard(this)">
+                    <div class="inner">
+                        <div class="front">📚<br>图书馆</div>
+                        <div class="back">擦肩而过那天，<br>我翻到你走过的那一页。</div>
+                    </div>
+                </div>
+            </div>
+            <p class="hint-text" id="card-hint">（翻开看看吧）</p>
+            <button class="btn-next hidden" id="btn-7" onclick="app.nextScene()">继续</button>
+        </section>
+
+        <!-- 8. 点滴·收藏 (2) - 慢场景 -->
+        <section id="scene-8" class="scene">
+            <div class="banner-img layer" data-depth="0.04"></div>
+            <div class="content-layer layer" data-depth="0.15">
+                <div class="quote-box glass">
+                    “都是很小的小事，但它们让我确定方向。”
+                    <br>
+                    <small>只愿君心似我心，定不负相思意</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. 许愿·流星 (隐藏彩蛋1) -->
+        <section id="scene-9" class="scene">
+            <div class="content-layer layer" data-depth="0.1">
+                <p class="hint">把没说出口的话，交给今晚的流星。</p>
+                <p class="sub-hint">（点击星空许愿，至少3次）</p>
+                <div id="wish-counter">0 / 3</div>
+                <div id="hidden-msg-9" class="hidden-msg">愿我们把平凡过成星光</div>
+            </div>
+            <button class="btn-next hidden" id="btn-9" onclick="app.nextScene()">继续</button>
+        </section>
+
+        <!-- 10. 时间的小测验 -->
+        <section id="scene-10" class="scene">
+            <div class="content-layer layer" data-depth="0.12">
+                <div class="quiz-box glass">
+                    <p>我们第一次聊天大概是？</p>
+                    <div class="options">
+                        <button onclick="app.quizAnswer(this)">大三上学期</button>
+                        <button onclick="app.quizAnswer(this)">大三下学期</button>
+                        <button onclick="app.quizAnswer(this)">其实我忘了...</button>
+                    </div>
+                    <p id="quiz-feedback" class="hidden"></p>
+                </div>
+                <button class="btn-next hidden" id="btn-10" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 11. 毕业·离歌 (时间轴互动) -->
+        <section id="scene-11" class="scene">
+            <div class="content-layer layer" data-depth="0.12">
+                <p>我怕世界太大，转身就弄丢了你；<br>更怕这句话，再不说就来不及。</p>
+                <div class="quote">“所爱隔山海，山海皆可平”</div>
+                
+                <div class="timeline-slider">
+                    <input type="range" min="0" max="100" value="0" id="timeline-range" oninput="app.checkTimeline(this)">
+                    <p class="slider-hint">拖动时间轴，走向今天</p>
+                </div>
+                
+                <button class="btn-next hidden" id="btn-11" onclick="app.nextScene()">说给你听</button>
+            </div>
+        </section>
+
+        <!-- 12. 极光门·转场 (A->C) -->
+        <section id="scene-12" class="scene">
+            <div class="aurora-full layer" data-depth="0.2"></div>
+            <div class="content-layer layer" data-depth="0.1">
+                <h2 class="fade-up">于是，我决定把这份心意...</h2>
+                <h2 class="fade-up delay-1">好好说给你听。</h2>
+            </div>
+        </section>
+
+        <!-- 13. 信笺·告白 (1) -->
+        <section id="scene-13" class="scene">
+            <div class="content-layer layer" data-depth="0.15">
+                <div class="letter glass theme-c-style">
+                    <div class="poetic-top">“愿我如星君如月，夜夜流光相皎洁”</div>
+                    <p class="main-confess">小芳，我喜欢你。<br>不是一时心动，是从大三那天起，持续到今天的深情。</p>
+                </div>
+                <button class="btn-next" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 14. 信笺·告白 (2) -->
+        <section id="scene-14" class="scene">
+            <div class="content-layer layer" data-depth="0.15">
+                <div class="letter glass theme-c-style">
+                    <p>如果可以，我想把未来的剧情，<br>从“我”变成“我们”。</p>
+                    <div class="signature-area" onclick="app.signName()">
+                        <span class="sign-hint">（轻点落款）</span>
+                        <svg width="200" height="60" viewBox="0 0 200 60" id="sign-svg" class="hidden">
+                            <path d="M20,40 Q50,10 80,40 T140,40 T190,30" fill="none" stroke="currentColor" stroke-width="2" class="sign-path" />
+                        </svg>
+                    </div>
+                </div>
+                <button class="btn-next hidden" id="btn-14" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 15. 我喜欢你，因为... -->
+        <section id="scene-15" class="scene">
+            <div class="content-layer layer" data-depth="0.12">
+                <h2 class="theme-c-title">为什么是你？</h2>
+                <div class="reason-cards">
+                    <div class="r-card fade-in-delay">你的认真</div>
+                    <div class="r-card fade-in-delay-1">你的温柔</div>
+                    <div class="r-card fade-in-delay-2">你眼里的光</div>
+                </div>
+                <button class="btn-next" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 16. 小小的惊喜 (隐藏彩蛋2) -->
+        <section id="scene-16" class="scene">
+            <div class="content-layer layer" data-depth="0.1">
+                <p>如果现在不方便回答，也没关系。</p>
+                <p class="sub-hint">（双击星空，送你一束花）</p>
+                <div id="flower-anim" class="hidden">💐</div>
+            </div>
+            <button class="btn-next" onclick="app.nextScene()">继续</button>
+        </section>
+
+        <!-- 17. 选择·回应 -->
+        <section id="scene-17" class="scene">
+            <div class="content-layer layer" data-depth="0.12">
+                <div class="choice-box glass theme-c-style">
+                    <h2>你的答案</h2>
+                    <p>无论结果如何，这份心意都是真的。</p>
+                    <div class="btns-group">
+                        <button class="btn-yes" onclick="app.accept()">好呀，试一试</button>
+                        <button class="btn-no" onclick="app.reject()">让我再想想</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 18. 尾声·星座连名 -->
+        <section id="scene-18" class="scene">
+            <canvas id="constellation-canvas" class="layer" data-depth="0.05"></canvas>
+            <div class="content-layer layer" data-depth="0.1">
+                <div class="end-msg hidden" id="end-msg-18">
+                    <p>那些差点说出口的话...</p>
+                </div>
+                <button class="btn-next hidden" id="btn-18" onclick="app.nextScene()">还有...</button>
+            </div>
+        </section>
+
+        <!-- 19. 合照墙·回望 (慢场景) -->
+        <section id="scene-19" class="scene">
+            <div class="content-layer layer" data-depth="0.15">
+                <div class="photo-wall">
+                    <div class="photo-circle p1"></div>
+                    <div class="photo-circle p2"></div>
+                    <div class="photo-circle p3"></div>
+                </div>
+                <p>无论结局如何，这一路的喜欢都是真的。</p>
+            </div>
+        </section>
+
+        <!-- 20. 小愿望清单 -->
+        <section id="scene-20" class="scene">
+            <div class="content-layer layer" data-depth="0.12">
+                <div class="wish-list glass theme-c-style">
+                    <h3>未来愿望清单</h3>
+                    <label><input type="checkbox"> 一起看一场电影</label>
+                    <label><input type="checkbox"> 去学校最晚的操场散步</label>
+                    <label><input type="checkbox"> 下次我请奶茶</label>
+                </div>
+                <button class="btn-next" onclick="app.nextScene()">继续</button>
+            </div>
+        </section>
+
+        <!-- 21. 结束前的谢谢 -->
+        <section id="scene-21" class="scene">
+            <div class="content-layer layer" data-depth="0.1">
+                <h2>谢谢你读完我的心里话</h2>
+                <button class="btn-heart" onclick="app.finishAll()">收下星光</button>
+                <!-- 手动跳转按钮 -->
+                <button class="btn-next hidden" id="btn-final-next" onclick="app.nextScene()">还有最后一句...</button>
+            </div>
+        </section>
+
+        <!-- 22. 再见也会很温柔 (隐藏彩蛋3) -->
+        <section id="scene-22" class="scene">
+            <div class="content-layer layer" data-depth="0.1">
+                <p>愿你被温柔以待</p>
+                <p>也愿我们都被星光照亮</p>
+                <button class="btn-restart" onclick="location.reload()">再看一次</button>
+                
+                <!-- 署名 (新增) -->
+                <div class="footer-credit fade-in-delay-2">
+                    Made with <span class="heart-beat">❤</span> by <strong>wen</strong>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 烟花层 (新增) -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
